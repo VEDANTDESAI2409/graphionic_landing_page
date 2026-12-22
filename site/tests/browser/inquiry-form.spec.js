@@ -123,7 +123,7 @@ test.describe('Redesigned Project Inquiry Modal Tests', () => {
       window.__openedUrls = [];
       window.open = (url) => {
         window.__openedUrls.push(url);
-        return { focus: () => {} };
+        return { focus: () => { } };
       };
     });
 
@@ -193,8 +193,14 @@ test.describe('Redesigned Project Inquiry Modal Tests', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
 
-    const startBtn = page.locator('button.nav-cta').first();
-    await startBtn.click();
+    const burger = page.locator('.nav-burger');
+    if (await burger.isVisible()) {
+      await burger.click();
+      await page.locator('.mm-cta').click();
+    } else {
+      const startBtn = page.locator('button.nav-cta').first();
+      await startBtn.click();
+    }
 
     const modal = page.locator('.inq');
     await expect(modal).toBeVisible();

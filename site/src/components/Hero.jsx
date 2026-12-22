@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { Play, ArrowUpRight, Star } from 'lucide-react';
 import Sky from './Sky';
 import { useInquiry, scrollToId } from '../context/Inquiry';
-import ServiceFan from './ServiceFan';
 import Aurora from './react-bits/Aurora';
 import Magnet from './react-bits/Magnet';
 import ShinyText from './react-bits/ShinyText';
@@ -110,8 +109,6 @@ export default function Hero() {
 
       // 8. Mouse parallax on desktop (subtle ±5-8px via gsap.quickTo)
       if (!isTouchDevice()) {
-        const xToCard = gsap.quickTo('.fan-wrap', 'x', { duration: 0.7, ease: 'power2.out' });
-        const yToCard = gsap.quickTo('.fan-wrap', 'y', { duration: 0.7, ease: 'power2.out' });
         const xToScribble = gsap.quickTo('.hero-scribble', 'x', { duration: 0.9, ease: 'power2.out' });
         const yToScribble = gsap.quickTo('.hero-scribble', 'y', { duration: 0.9, ease: 'power2.out' });
         const xToWords = gsap.quickTo('.hero-words', 'x', { duration: 0.9, ease: 'power2.out' });
@@ -123,8 +120,6 @@ export default function Hero() {
           const nx = (clientX / innerWidth - 0.5) * 2;
           const ny = (clientY / innerHeight - 0.5) * 2;
 
-          xToCard(nx * 7);
-          yToCard(ny * 6);
           xToScribble(-nx * 8);
           yToScribble(-ny * 7);
           xToWords(nx * 6);
@@ -227,10 +222,7 @@ export default function Hero() {
             )}
           </div>
         </div>
-
-        <div className="fan-wrap" id="services">
-          <ServiceFan />
-        </div>
+        <div id="services" />
       </div>
     </section>
   );
