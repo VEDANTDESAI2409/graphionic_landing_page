@@ -7,6 +7,11 @@ export const COMPANY = {
   address: ['312, Times Corner, VIP Rd, Vesu,', 'Surat, Gujarat 395007, India'],
 };
 
+/* Official Google Calendar Appointment Schedule booking URL for the
+   "Book a Free 15-Minute Consultation" announcement.
+   Leave empty ('') to use the enquiry modal consultation fallback until configured. */
+export const CONSULTATION_BOOKING_URL = '';
+
 export const GOOGLE = {
   rating: '4.5',
   outOf: '5',

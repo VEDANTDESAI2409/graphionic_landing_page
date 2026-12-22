@@ -1,18 +1,36 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 
-const Ctx = createContext({ open: false, initialType: '', openInquiry: () => {}, closeInquiry: () => {} });
+const Ctx = createContext({
+  open: false,
+  initialType: '',
+  initialIntent: '',
+  openInquiry: () => {},
+  closeInquiry: () => {},
+});
 
 export function InquiryProvider({ children }) {
   const [open, setOpen] = useState(false);
   const [initialType, setInitialType] = useState('');
-  const openInquiry = useCallback((type) => {
-    if (typeof type === 'string') setInitialType(type);
-    else setInitialType('');
+  const [initialIntent, setInitialIntent] = useState('');
+
+  const openInquiry = useCallback((arg) => {
+    if (typeof arg === 'string') {
+      setInitialType(arg);
+      setInitialIntent('');
+    } else if (arg && typeof arg === 'object' && ('type' in arg || 'intent' in arg)) {
+      setInitialType(typeof arg.type === 'string' ? arg.type : '');
+      setInitialIntent(typeof arg.intent === 'string' ? arg.intent : '');
+    } else {
+      setInitialType('');
+      setInitialIntent('');
+    }
     setOpen(true);
   }, []);
+
   const closeInquiry = useCallback(() => {
     setOpen(false);
     setInitialType('');
+    setInitialIntent('');
   }, []);
 
   // lock body scroll while the modal is open
@@ -38,7 +56,11 @@ export function InquiryProvider({ children }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  return <Ctx.Provider value={{ open, initialType, openInquiry, closeInquiry }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ open, initialType, initialIntent, openInquiry, closeInquiry }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export const useInquiry = () => useContext(Ctx);

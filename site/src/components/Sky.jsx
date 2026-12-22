@@ -88,40 +88,40 @@ export default function Sky() {
           </filter>
           <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#fff" stopOpacity="0" />
-            <stop offset="70%" stopColor="#fff" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#fff" stopOpacity="0.92" />
+            <stop offset="62%" stopColor="#fff" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#fff" stopOpacity="0.96" />
           </linearGradient>
         </defs>
 
         {/* far, very soft high-altitude wisps */}
-        <g className="sky-cloud-far" filter="url(#blurB)" opacity="0.38">
+        <g className="sky-cloud-far" filter="url(#blurB)" opacity="0.34">
           <CloudBank x={180} y={120} s={0.85} />
           <CloudBank x={1180} y={90} s={0.7} flip />
           <CloudBank x={720} y={60} s={0.55} />
         </g>
 
         {/* mid layer */}
-        <g className="sky-cloud-mid" filter="url(#blurA)" opacity="0.55">
+        <g className="sky-cloud-mid" filter="url(#blurA)" opacity="0.42">
           <CloudBank x={90} y={330} s={1.0} />
           <CloudBank x={1330} y={300} s={1.05} flip />
-          <CloudBank x={470} y={250} s={0.5} opacity={0.5} />
+          <CloudBank x={470} y={250} s={0.5} opacity={0.45} />
         </g>
 
-        {/* lower dense cloud deck under the cards */}
-        <g className="sky-cloud-near" filter="url(#blurA)" opacity="0.9">
-          <CloudBank x={120} y={640} s={1.35} />
-          <CloudBank x={560} y={700} s={1.15} flip />
-          <CloudBank x={1000} y={655} s={1.3} />
-          <CloudBank x={1380} y={710} s={1.2} flip />
+        {/* lower dense cloud deck pushed below the CTA area */}
+        <g className="sky-cloud-near" filter="url(#blurA)" opacity="0.86">
+          <CloudBank x={120} y={760} s={1.35} />
+          <CloudBank x={560} y={810} s={1.15} flip />
+          <CloudBank x={1000} y={775} s={1.3} />
+          <CloudBank x={1380} y={815} s={1.2} flip />
         </g>
 
-        <g className="sky-cloud-deck" filter="url(#blurC)" opacity="0.75">
-          <CloudBank x={320} y={790} s={1.1} />
-          <CloudBank x={840} y={815} s={1.25} flip />
-          <CloudBank x={1260} y={800} s={1.0} />
+        <g className="sky-cloud-deck" filter="url(#blurC)" opacity="0.82">
+          <CloudBank x={320} y={860} s={1.1} />
+          <CloudBank x={840} y={878} s={1.25} flip />
+          <CloudBank x={1260} y={865} s={1.0} />
         </g>
 
-        <rect x="0" y="560" width="1440" height="340" fill="url(#haze)" />
+        <rect x="0" y="700" width="1440" height="200" fill="url(#haze)" />
       </svg>
     </div>
   );

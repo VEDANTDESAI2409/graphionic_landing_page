@@ -1,274 +1,176 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Target, Code2, Gauge, Users, ArrowUpRight } from 'lucide-react';
-import { WHY } from '../data/site';
+import { motion, useReducedMotion } from 'framer-motion';
+import { X, Check, ArrowUpRight } from 'lucide-react';
 import { useInquiry } from '../context/Inquiry';
-import useIsMobile from '../hooks/useIsMobile';
-import TiltedCard from './react-bits/TiltedCard';
-import Magnet from './react-bits/Magnet';
-import { gsap, isReducedMotion } from '../utils/gsapConfig';
 
-const ICONS = { target: Target, code: Code2, gauge: Gauge, users: Users };
+const EASE = [0.22, 1, 0.36, 1];
 
-function DotField() {
-  const d = [];
-  for (let r = 0; r < 12; r++) {
-    for (let c = 0; c < 12; c++) {
-      const dist = Math.hypot(r - 5.5, c - 5.5);
-      if (dist > 6.2) continue;
-      d.push(
-        <circle key={`${r}-${c}`} cx={12 + c * 20} cy={12 + r * 20} r="2.4"
-          fill="#7FB3E8" opacity={Math.max(0.08, 0.55 - dist * 0.07)} />
-      );
-    }
-  }
-  return <svg className="why-dots" width="260" height="260" viewBox="0 0 260 260" aria-hidden="true">{d}</svg>;
-}
-
-/* The visual face of a Why card — identical on desktop and mobile.
-   `bare` = the parent already provides the .why-card shell. */
-function CardFace({ w, i, bare = false }) {
-  const Icon = ICONS[w.icon];
-  const lime = w.accent === 'lime';
-  const inner = (
-    <>
-      <span className="why-num">{String(i + 1).padStart(2, '0')}</span>
-      <span
-        className="why-ico"
-        style={{
-          background: lime ? 'var(--lime)' : 'var(--blue)',
-          color: lime ? 'var(--navy)' : '#fff',
-          boxShadow: lime
-            ? '0 12px 26px -12px rgba(150,190,20,0.85)'
-            : '0 12px 26px -12px rgba(0,110,235,0.75)',
-        }}
-      >
-        <Icon size={26} strokeWidth={2.2} />
-      </span>
-      <h3>{w.title}</h3>
-      <p>{w.desc}</p>
-      <span className="why-rule" style={{ background: lime ? '#A8D400' : 'var(--blue)' }} />
-    </>
-  );
-  if (bare) return inner;
-  return <article className={`why-card${lime ? ' is-lime' : ''}`}>{inner}</article>;
-}
+const COMPARISON_ROWS = [
+  {
+    id: 'domain-hosting',
+    struggle: 'Additional domain and hosting expenses',
+    benefit: <strong>1 Year Free Domain &amp; Hosting</strong>,
+  },
+  {
+    id: 'support',
+    struggle: 'Limited support after launch',
+    benefit: <strong>3–6 Months of Free Technical Support</strong>,
+  },
+  {
+    id: 'updates',
+    struggle: 'Paying developers for minor updates',
+    benefit: 'Easy-to-use admin dashboard with no coding required',
+  },
+  {
+    id: 'seo',
+    struggle: 'Extra charges for SEO and optimization',
+    benefit: 'Basic SEO and speed optimization included',
+  },
+  {
+    id: 'timelines',
+    struggle: 'Long website development timelines',
+    benefit: (
+      <>
+        Website delivery in <strong>2–5 working days</strong>
+      </>
+    ),
+  },
+  {
+    id: 'analytics',
+    struggle: 'Limited visibility into website performance',
+    benefit: 'Integrated analytics and enquiry tracking',
+  },
+];
 
 export default function WhyGraphionic() {
-  const [activeWhy, setActiveWhy] = useState(0);
-  const sectionRef = useRef(null);
-  const headRef = useRef(null);
-  const gridRef = useRef(null);
-  const ctaRef = useRef(null);
+  const reduce = useReducedMotion();
   const { openInquiry } = useInquiry();
-  const isMobile = useIsMobile();
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const ctx = gsap.context(() => {
-      const reduced = isReducedMotion();
-
-      // Subtle parallax on decorative background elements
-      if (!reduced) {
-        const dots = el.querySelector('.why-dots');
-        const arc = el.querySelector('.why-arc');
-        if (dots) {
-          gsap.to(dots, {
-            y: -30,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.2,
-            },
-          });
-        }
-        if (arc) {
-          gsap.to(arc, {
-            y: 25,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.5,
-            },
-          });
-        }
-      }
-
-      // Header entrance
-      if (headRef.current) {
-        if (reduced) {
-          gsap.set(headRef.current, { opacity: 1, y: 0 });
-        } else {
-          gsap.fromTo(
-            headRef.current,
-            { opacity: 0, y: 26 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: headRef.current,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        }
-      }
-
-      // Desktop cards sequential reveal
-      if (!isMobile && gridRef.current) {
-        const cards = gridRef.current.querySelectorAll('.why-card');
-        if (reduced) {
-          gsap.set(cards, { opacity: 1, y: 0, scale: 1 });
-        } else {
-          gsap.fromTo(
-            cards,
-            { opacity: 0, y: 45, scale: 0.96 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.8,
-              ease: 'power3.out',
-              stagger: 0.1,
-              scrollTrigger: {
-                trigger: gridRef.current,
-                start: 'top 82%',
-                once: true,
-              },
-              onComplete: () => {
-                gsap.set(cards, { clearProps: 'transform' });
-              },
-            }
-          );
-        }
-      }
-
-      // CTA button entrance
-      if (ctaRef.current) {
-        if (reduced) {
-          gsap.set(ctaRef.current, { opacity: 1, y: 0 });
-        } else {
-          gsap.fromTo(
-            ctaRef.current,
-            { opacity: 0, y: 20 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.7,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: ctaRef.current,
-                start: 'top 90%',
-                once: true,
-              },
-            }
-          );
-        }
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [isMobile]);
 
   return (
-    <section className="why" id="why" ref={sectionRef}>
-      <DotField />
-      <svg className="why-arc" viewBox="0 0 600 600" aria-hidden="true">
-        <circle cx="600" cy="300" r="290" fill="none" stroke="#DCE7F3" strokeWidth="1.4" />
-        <circle cx="600" cy="300" r="380" fill="none" stroke="#E8F0F8" strokeWidth="1.4" />
-      </svg>
-
+    <section className="why-sec" id="why">
       <div className="shell">
-        <div className="sec-head" ref={headRef}>
-          <span className="pill"><span className="pdot" />Why Graphionic?</span>
+        <motion.div
+          className="sec-head"
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.45, ease: EASE }}
+        >
+          <span className="pill">WHY CHOOSE US</span>
           <h2>
-            More Than Development,
-            <br />
-            A <span className="b">Smarter</span> Partnership<span className="acc">.</span>
+            The Graphionic <span className="b">Advantage.</span>
           </h2>
           <p>
-            We combine business understanding with modern technology
-            to build digital solutions that create real impact.
+            Discover how the right website partner can make a difference to your business.
           </p>
+        </motion.div>
+
+        {/* Desktop & Tablet Two-Column Comparison Table */}
+        <motion.div
+          className="why-table-wrap"
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.45, ease: EASE, delay: 0.08 }}
+        >
+          <table className="why-table">
+            <thead>
+              <tr>
+                <th scope="col" className="why-th why-th--left">
+                  What Businesses Struggle With
+                </th>
+                <th scope="col" className="why-th why-th--right">
+                  What You Get With Graphionic
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON_ROWS.map((row, idx) => (
+                <motion.tr
+                  key={row.id}
+                  className="why-tr"
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{
+                    duration: 0.38,
+                    ease: EASE,
+                    delay: reduce ? 0 : Math.min(idx * 0.08, 0.45),
+                  }}
+                >
+                  <td className="why-td why-td--left">
+                    <div className="why-cell">
+                      <span className="why-ico why-ico--red" aria-hidden="true">
+                        <X size={14} strokeWidth={2.6} />
+                      </span>
+                      <span>{row.struggle}</span>
+                    </div>
+                  </td>
+                  <td className="why-td why-td--right">
+                    <div className="why-cell">
+                      <span className="why-ico why-ico--blue" aria-hidden="true">
+                        <Check size={14} strokeWidth={2.8} />
+                      </span>
+                      <span>{row.benefit}</span>
+                    </div>
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </motion.div>
+
+        {/* Mobile Challenge-Solution Paired Cards */}
+        <div className="why-mobile-pairs">
+          {COMPARISON_ROWS.map((row, idx) => (
+            <motion.div
+              key={row.id}
+              className="why-pair-card"
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-30px' }}
+              transition={{
+                duration: 0.36,
+                ease: EASE,
+                delay: reduce ? 0 : Math.min(idx * 0.06, 0.3),
+              }}
+            >
+              <div className="why-pair-row is-struggle">
+                <span className="why-ico why-ico--red" aria-hidden="true">
+                  <X size={14} strokeWidth={2.6} />
+                </span>
+                <div className="why-pair-text">
+                  <span className="why-pair-label">Common Challenge</span>
+                  <p>{row.struggle}</p>
+                </div>
+              </div>
+              <div className="why-pair-row is-solution">
+                <span className="why-ico why-ico--blue" aria-hidden="true">
+                  <Check size={14} strokeWidth={2.8} />
+                </span>
+                <div className="why-pair-text">
+                  <span className="why-pair-label is-blue">With Graphionic</span>
+                  <p>{row.benefit}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
 
-        {/* Mobile: Single card presentation with 01-04 user-controlled navigation. Desktop: original 3D tilted grid. */}
-        {isMobile ? (
-          <div className="why-mobile-container">
-            {/* Number Navigation Tabs (01 02 03 04) */}
-            <div className="why-mobile-nav" role="tablist" aria-label="Why Graphionic pillars">
-              {WHY.map((item, idx) => {
-                const isActive = activeWhy === idx;
-                const numStr = String(idx + 1).padStart(2, '0');
-                return (
-                  <button
-                    key={item.title}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={`Pillar ${numStr}: ${item.title}`}
-                    className={`why-nav-tab${isActive ? ' is-active' : ''}`}
-                    onClick={() => setActiveWhy(idx)}
-                  >
-                    <span className="why-nav-tab-num">{numStr}</span>
-                  </button>
-                );
-              })}
-            </div>
+        <p className="why-disclaimer">
+          Delivery timelines apply to basic business websites. Complimentary benefits vary by package.
+        </p>
 
-            {/* Single Active Card with Smooth Transition */}
-            <div className="why-mobile-stage">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeWhy}
-                  initial={{ opacity: 0, x: 18 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -18 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                  className="why-mobile-card-slot"
-                >
-                  <article className={`why-card${WHY[activeWhy].accent === 'lime' ? ' is-lime' : ''}`}>
-                    <CardFace w={WHY[activeWhy]} i={activeWhy} bare />
-                  </article>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        ) : (
-          <div className="why-grid" ref={gridRef}>
-            {WHY.map((w, i) => (
-              <TiltedCard
-                key={w.title}
-                maxTilt={8}
-                glare={true}
-                glareOpacity={w.accent === 'lime' ? 0.2 : 0.12}
-              >
-                <article
-                  className={`why-card${w.accent === 'lime' ? ' is-lime' : ''}`}
-                >
-                  <CardFace w={w} i={i} bare />
-                </article>
-              </TiltedCard>
-            ))}
-          </div>
-        )}
-
-        <div className="why-cta" ref={ctaRef}>
-          <Magnet magnetStrength={0.25} padding={35}>
-            <button className="btn btn-navy" onClick={openInquiry}>
-              Let's Build Together
-              <span className="ico"><ArrowUpRight size={17} strokeWidth={2.6} /></span>
-            </button>
-          </Magnet>
+        <div className="why-cta-wrap">
+          <button
+            type="button"
+            className="btn why-cta-btn"
+            onClick={() => openInquiry()}
+          >
+            <span>Discuss Your Project</span>
+            <span className="ico">
+              <ArrowUpRight size={17} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+          </button>
         </div>
       </div>
     </section>

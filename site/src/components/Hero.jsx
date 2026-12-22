@@ -1,25 +1,22 @@
 import { useEffect, useRef } from 'react';
-import { Play, ArrowUpRight, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Sky from './Sky';
 import { useInquiry, scrollToId } from '../context/Inquiry';
 import Aurora from './react-bits/Aurora';
 import Magnet from './react-bits/Magnet';
-import ShinyText from './react-bits/ShinyText';
-import useIsMobile from '../hooks/useIsMobile';
 import { gsap, SplitText, isReducedMotion, isTouchDevice } from '../utils/gsapConfig';
 
 export default function Hero() {
   const { openInquiry } = useInquiry();
   const heroRef = useRef(null);
   const headingRef = useRef(null);
-  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (isReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       if (window.innerWidth <= 768) {
-        gsap.set(['.hero-eyebrow', '.hero-h1', '.hero-sub', '.hero-ctas .btn'], {
+        gsap.set(['.hero-h1', '.hero-sub', '.hero-offer', '.hero-disclaimer', '.hero-ctas .btn'], {
           opacity: 1,
           y: 0,
         });
@@ -28,14 +25,7 @@ export default function Hero() {
 
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      // 1. Small hero eyebrow/badge appears first
-      tl.fromTo(
-        '.hero-eyebrow',
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.75, delay: 0.1 }
-      );
-
-      // 2. Main heading reveals line-by-line using SplitText
+      // 1. Main heading reveals line-by-line using SplitText
       if (headingRef.current) {
         const split = new SplitText(headingRef.current, {
           type: 'lines',
@@ -44,70 +34,70 @@ export default function Hero() {
 
         tl.fromTo(
           split.lines,
-          { opacity: 0, y: 56 },
+          { opacity: 0, y: 48 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
+            duration: 0.85,
             stagger: 0.14,
             ease: 'power3.out',
           },
-          '-=0.45'
+          0.08
         );
       }
 
-      // 3. Highlight "Digital Growth" text subtle emphasis
+      // 2. Highlight second line subtle emphasis
       tl.fromTo(
         '.hero-h1 .lime',
-        { opacity: 0.7, textShadow: '0 0 0px rgba(210, 255, 40, 0)' },
+        { opacity: 0.78, textShadow: '0 0 0px rgba(210, 255, 40, 0)' },
         {
           opacity: 1,
-          textShadow: '0 6px 28px rgba(210, 255, 40, 0.42)',
-          duration: 0.8,
+          textShadow: '0 6px 28px rgba(210, 255, 40, 0.38)',
+          duration: 0.75,
           ease: 'power2.out',
         },
-        '-=0.5'
+        '-=0.45'
       );
 
-      // 4. Supporting paragraph fades/slides upward
+      // 3. Supporting description fades/slides upward
       tl.fromTo(
         '.hero-sub',
-        { opacity: 0, y: 28 },
-        { opacity: 1, y: 0, duration: 0.8 },
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.75 },
+        '-=0.45'
+      );
+
+      // 4. Pricing and delivery highlights + disclaimer
+      tl.fromTo(
+        ['.hero-offer', '.hero-disclaimer'],
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.65, stagger: 0.08 },
         '-=0.45'
       );
 
       // 5. CTA buttons reveal with a slight stagger
       tl.fromTo(
         '.hero-ctas .btn',
-        { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 0.75, stagger: 0.1 },
-        '-=0.45'
-      );
-
-      // 6. Trust proof badge
-      tl.fromTo(
-        '.hero-proof',
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.7 },
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.1 },
         '-=0.4'
       );
 
-      // 7. Decorative side elements
+      // 6. Decorative side elements
       tl.fromTo(
         '.hero-words',
         { opacity: 0, x: -16 },
-        { opacity: 1, x: 0, duration: 0.85 },
+        { opacity: 1, x: 0, duration: 0.8 },
         '-=0.5'
       );
       tl.fromTo(
         '.hero-scribble',
         { opacity: 0, x: 16 },
-        { opacity: 1, x: 0, duration: 0.85 },
-        '-=0.75'
+        { opacity: 1, x: 0, duration: 0.8 },
+        '-=0.7'
       );
 
-      // 8. Mouse parallax on desktop (subtle ±5-8px via gsap.quickTo)
+      // 7. Mouse parallax on desktop (subtle ±5-8px via gsap.quickTo)
       if (!isTouchDevice()) {
         const xToScribble = gsap.quickTo('.hero-scribble', 'x', { duration: 0.9, ease: 'power2.out' });
         const yToScribble = gsap.quickTo('.hero-scribble', 'y', { duration: 0.9, ease: 'power2.out' });
@@ -144,9 +134,9 @@ export default function Hero() {
       {/* decorative left keywords */}
       <div className="hero-words" aria-hidden="true">
         <span>Build</span>
-        <span>Develop</span>
-        <span>Automate</span>
-        <span>Grow</span>
+        <span>Redesign</span>
+        <span>Maintain</span>
+        <span>Optimize</span>
       </div>
 
       {/* decorative right scribble */}
@@ -170,59 +160,54 @@ export default function Hero() {
       <div className="hero-content">
         <div className="shell">
           <div className="hero-copy">
-            {/* eyebrow pill */}
-            <div>
-              <span className="hero-eyebrow">
-                <i className="hero-eyebrow-dot" aria-hidden="true" />
-                <ShinyText speed={4}>Full-Stack Product Studio</ShinyText>
-              </span>
-            </div>
-
             <h1 className="hero-h1" ref={headingRef}>
-              <span style={{ display: 'block' }}>Building the Future of</span>
-              <span className="line2" style={{ display: 'block' }}>
-                Web, Apps &amp; <span className="lime">Digital Growth</span>
-              </span>
+              <span className="hero-line1">Your Website.</span>
+              <span className="line2 lime">Built. Redesigned. Maintained.</span>
             </h1>
 
             <p className="hero-sub">
-              We help businesses scale through custom full-stack web applications,
-              mobile apps, and intelligent business automation systems.
+              Starting from scratch, outgrowing your current website or simply keeping things running?
+              There&apos;s a solution for every stage of your business.
+            </p>
+
+            <div className="hero-offer" aria-label="Pricing and delivery highlights">
+              <span className="hero-offer-item">
+                Starting from <strong className="hero-offer-hl">₹3,500</strong>
+              </span>
+              <span className="hero-offer-sep" aria-hidden="true">|</span>
+              <span className="hero-offer-item">
+                Delivery in <strong className="hero-offer-hl">2–5 Working Days</strong>
+              </span>
+            </div>
+
+            <p className="hero-disclaimer">
+              Applicable to basic business websites.
             </p>
 
             <div className="hero-ctas">
               <Magnet magnetStrength={0.25} padding={40}>
-                <button className="btn btn-lime" onClick={openInquiry}>
-                  Get Started
+                <button type="button" className="btn btn-lime" onClick={() => openInquiry()}>
+                  Discuss Your Project
                   <span className="ico">
-                    <ArrowUpRight size={17} strokeWidth={2.6} />
+                    <ArrowUpRight size={17} strokeWidth={2.5} aria-hidden="true" />
                   </span>
                 </button>
               </Magnet>
               <Magnet magnetStrength={0.2} padding={30}>
-                <button className="btn btn-glass" onClick={() => scrollToId('projects')}>
-                  View Work
+                <button
+                  type="button"
+                  className="btn btn-glass btn-secondary-arrow"
+                  onClick={() => scrollToId('projects')}
+                >
+                  View Our Work
                   <span className="ico">
-                    <Play size={13} fill="currentColor" strokeWidth={0} />
+                    <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
                   </span>
                 </button>
               </Magnet>
             </div>
-
-            {/* trust signal, lifted into the first fold (desktop only) */}
-            {!isMobile && (
-              <div className="hero-proof">
-                <span className="stars">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} size={16} fill="#FFCE1F" color="#F2B705" strokeWidth={1} />
-                  ))}
-                </span>
-                <p>Rated 4.9/5 by 100+ Clients</p>
-              </div>
-            )}
           </div>
         </div>
-        <div id="services" />
       </div>
     </section>
   );

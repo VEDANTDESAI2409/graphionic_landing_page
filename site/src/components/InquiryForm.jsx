@@ -206,7 +206,7 @@ function TechIllustration() {
 }
 
 export default function InquiryForm() {
-  const { open, initialType, closeInquiry } = useInquiry();
+  const { open, initialType, initialIntent, closeInquiry } = useInquiry();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('idle'); // idle | sending | done
@@ -215,15 +215,21 @@ export default function InquiryForm() {
   const firstInputRef = useRef(null);
   const previousFocusRef = useRef(null);
 
-  // Sync initial project type if passed from an external CTA
+  // Sync initial project type / consultation intent if passed from an external CTA
   const [lastOpen, setLastOpen] = useState(false);
   if (open && !lastOpen) {
     setLastOpen(true);
-    if (initialType) {
-      const match = PROJECT_TYPES.find((t) => t.toLowerCase() === initialType.toLowerCase());
-      if (match && form.projectType !== match) {
-        setForm((f) => ({ ...f, projectType: match }));
-      }
+    const match = initialType
+      ? PROJECT_TYPES.find((t) => t.toLowerCase() === initialType.toLowerCase())
+      : '';
+    if (match || initialIntent) {
+      setForm((f) => ({
+        ...f,
+        ...(match ? { projectType: match } : {}),
+        ...(initialIntent && !f.details.trim()
+          ? { details: `Inquiry regarding: ${initialIntent}` }
+          : {}),
+      }));
     }
   } else if (!open && lastOpen) {
     setLastOpen(false);
@@ -467,7 +473,7 @@ export default function InquiryForm() {
                   <div className="inq-head">
                     <div className="inq-eyebrow">
                       <span className="inq-dot" aria-hidden="true" />
-                      <span>PROJECT INQUIRY</span>
+                      <span>{initialIntent ? initialIntent.toUpperCase() : 'PROJECT INQUIRY'}</span>
                     </div>
                     <h3 id="inq-modal-title" className="inq-title">
                       Tell us about your <span className="txt-blue">project</span>
